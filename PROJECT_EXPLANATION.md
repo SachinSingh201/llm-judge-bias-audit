@@ -1,4 +1,4 @@
-Auditing & Mitigating Bias in LLM-as-a-Judge (`ZonMart EvalOps`)
+# Auditing & Mitigating Bias in LLM-as-a-Judge (`ZonMart EvalOps`)
 
 > **One-line summary:** Teams often ask an AI model ("LLM-as-a-Judge") to grade two AI answers automatically—only to discover the judge flips its winner when you swap `A` and `B`, prefers polite fluff over exact facts, and agrees with humans just **30% of the time (`9/30`, Cohen's $\kappa = -0.4$)**. Adding **dual-order consensus**, a **length-neutral rubric**, and **verified reference anchoring** raises human agreement to **100% (`30/30`, $\kappa = 1.0$)** with zero position flips.
 
