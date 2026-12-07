@@ -1,0 +1,74 @@
+[
+  {
+    "role_id": "customer_guest",
+    "display_name": "Guest Shopper",
+    "tier": "Unauthenticated",
+    "permissions": ["read_public_faq"],
+    "sample_user": {
+      "name": "Anonymous Visitor",
+      "customer_id": null
+    },
+    "typical_questions": [
+      "What payment methods does ZonMart accept?",
+      "Is Cash on Delivery available for guests?"
+    ]
+  },
+  {
+    "role_id": "customer_standard",
+    "display_name": "Standard Customer",
+    "tier": "Free Account",
+    "permissions": ["read_public_faq", "read_own_orders"],
+    "sample_user": {
+      "name": "Aarav Mehta",
+      "customer_id": "CUST-10421-DEMO",
+      "sample_order_id": "ORD-ZM-77201"
+    },
+    "typical_questions": [
+      "What is the free shipping minimum order for standard customers?",
+      "How does ZonMart A-to-Z Guarantee protect my order?"
+    ]
+  },
+  {
+    "role_id": "customer_prime",
+    "display_name": "ZonMart Prime Member",
+    "tier": "Prime Annual",
+    "permissions": ["read_public_faq", "read_own_orders", "priority_returns"],
+    "sample_user": {
+      "name": "Priya Nair",
+      "customer_id": "CUST-88412-DEMO",
+      "sample_order_id": "ORD-ZM-90412"
+    },
+    "typical_questions": [
+      "Does ZonMart Prime include free same-day or one-day delivery?",
+      "Can I pause or cancel my Subscribe & Save delivery anytime?"
+    ]
+  },
+  {
+    "role_id": "seller_partner",
+    "display_name": "Marketplace Seller",
+    "tier": "Fulfilled by ZonMart (FBZ)",
+    "permissions": ["read_public_faq", "read_seller_policies"],
+    "sample_user": {
+      "name": "Kiran Electronics",
+      "seller_id": "SELLER-3309-DEMO"
+    },
+    "typical_questions": [
+      "How does Fulfilled by ZonMart (FBZ) handle customer return pickups?",
+      "When are seller marketplace payouts settled after delivery?"
+    ]
+  },
+  {
+    "role_id": "support_agent",
+    "display_name": "Customer Support Associate",
+    "tier": "Internal Support",
+    "permissions": ["read_public_faq", "read_escalation_policy"],
+    "sample_user": {
+      "name": "Rohan Kapoor",
+      "agent_id": "AGENT-204-DEMO"
+    },
+    "typical_questions": [
+      "When should an agent escalate an A-to-Z claim to the Fraud team?",
+      "What is the SLA for damaged high-value electronics replacement?"
+    ]
+  }
+]

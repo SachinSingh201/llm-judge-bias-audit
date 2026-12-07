@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>MLOps &amp; Bias Metrics</h1>
+  <p>Summary of the 30-pair ZonMart bias audit. Open the full interactive studio on <a href="/#benchmarks">Home</a>.</p>
+  {% if summary %}
+  <ul class="plain">
+    <li><b>Baseline Judge:</b> {{ summary.baseline.agreed }}/{{ summary.baseline.total }} ({{ summary.baseline.agreement_pct }}%, kappa {{ summary.baseline.cohens_kappa }})</li>
+    <li><b>Position Flips:</b> {{ summary.position_flips }}/30</li>
+    <li><b>Length Bias:</b> {{ summary.length_bias_advantages_out_of_10 }}/10</li>
+    <li><b>Mitigated Judge:</b> {{ summary.mitigated.agreed }}/{{ summary.mitigated.total }} ({{ summary.mitigated.agreement_pct }}%, kappa {{ summary.mitigated.cohens_kappa }})</li>
+  </ul>
+  <p><a class="btnlink btn-outline" href="/api/export-eval">Download Versioned Eval JSON</a></p>
+  {% endif %}
+</section>
+{% endblock %}

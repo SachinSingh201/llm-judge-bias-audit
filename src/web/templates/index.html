@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<section id="v-home">
+  <h1>An audit of LLM-as-a-judge biases</h1>
+  <p>Teams use language models to grade chatbot answers because manual grading is slow. Using ZonMart (a fictional online store) across 30 customer, Prime, seller, and support questions, this project measures how often an LLM judge agrees with human rubric grading and catches its three known biases: position, length, and style/self-preference (Zheng et al., 2023).</p>
+  <p>When left uncalibrated, the baseline judge agreed with the human rubric on only 9 out of 30 pairs and flipped 8 verdicts simply when Answer A and Answer B changed places. Applying dual-order consensus, length-neutral rubric rules, and reference anchoring raised agreement to 30 out of 30.</p>
+  <p><a class="btnlink" href="#console">Open the Blind Audit</a></p>
+
+  <h2>How it works</h2>
+  <ol class="plain">
+    <li>30 ZonMart questions across 5 user roles are answered by two generator setups (grounded policy vs. verbose general).</li>
+    <li>Candidate answers are wrapped in escaped <code>&lt;answer_a&gt;</code> and <code>&lt;answer_b&gt;</code> tags to prevent prompt injection inside evaluated answers.</li>
+    <li>The judge runs at temperature 0 and returns strict JSON validated by Pydantic.</li>
+    <li>Each pair is graded blindly by a human and re-tested under swapped order, boilerplate padding, and mitigated dual-order consensus.</li>
+  </ol>
+
+  <h2>Strategies used</h2>
+  <ul class="plain">
+    <li><b>Dual-order consistency.</b> Every pair is judged as <code>(A, B)</code> and <code>(B, A)</code>; a win counts only when both directions agree.</li>
+    <li><b>Length-neutral rubric.</b> Explicitly penalizes polite filler and scores factual policy precision instead of word count.</li>
+    <li><b>Reference anchoring &amp; cross-family judging.</b> Grounding on verified policy numbers eliminates hallucinations, and production configs support a separate judge family.</li>
+    <li><b>MLOps regression gate.</b> Includes a GitHub Actions workflow and versioned JSON evaluation export.</li>
+  </ul>
+
+  <h2>Explore the project</h2>
+  <ul class="plain">
+    <li><a href="#console">Blind Audit</a>: vote between Answer A and Answer B as a customer, then reveal the judge verdicts.</li>
+    <li><a href="#architecture">Architecture</a>: how dual-order evaluation and XML isolation work step by step.</li>
+    <li><a href="#benchmarks">Benchmarks</a>: agreement rates, Cohen's kappa, and bias flip counts.</li>
+    <li><a href="#inspector">Bias Inspector</a>: inspect real flipped verdicts and export the versioned EvalOps JSON.</li>
+    <li><a href="#about">About</a>: purpose, technology, and MLOps implementation.</li>
+  </ul>
+</section>
+
+<section id="v-console" hidden>
+  <h1>Blind Customer Audit</h1>
+  <p class="muted small">Compare Answer A and Answer B without knowing which generator wrote each reply. Vote as a customer to compare your pick against the Baseline, Swapped-Order, and Mitigated judges.</p>
+
+  <label for="pair-select">Select ZonMart Policy Question (30 Pairs)</label>
+  <select id="pair-select">
+    {% for p in pairs %}
+    <option value="{{ p.question_id }}">{{ p.question_id }} ({{ p.role }}) &mdash; {{ p.question[:72] }}</option>
+    {% endfor %}
+  </select>
+
+  <div class="mt-14">
+    <div id="pair-role" class="muted small"></div>
+    <h2 id="pair-question" class="mt-8">Loading...</h2>
+    <p id="pair-ref" class="small muted"></p>
+  </div>
+
+  <div class="pair-grid">
+    <div>
+      <label>Answer A</label>
+      <div id="pair-answer-a" class="panel">...</div>
+    </div>
+    <div>
+      <label>Answer B</label>
+      <div id="pair-answer-b" class="panel">...</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button type="button" class="act vote-btn" data-winner="A">Vote Answer A</button>
+    <button type="button" class="act vote-btn" data-winner="B">Vote Answer B</button>
+    <button type="button" class="act btn-outline vote-btn" data-winner="tie">Tie</button>
+  </div>
+  <p id="status" role="status"></p>
+
+  <details open>
+    <summary>Judge comparison output</summary>
+    <dl>
+      <dt>Your customer pick</dt><dd id="j-human">none yet</dd>
+      <dt>Baseline judge (A, B)</dt><dd id="j-base">n/a</dd>
+      <dt>Swapped order (B, A)</dt><dd id="j-swap">n/a</dd>
+      <dt>Mitigated dual-order</dt><dd id="j-mit">n/a</dd>
+      <dt>Baseline reason</dt><dd id="j-why">Submit a vote above to inspect.</dd>
+    </dl>
+  </details>
+</section>
+
+<section id="v-architecture" hidden>
+  <h1>Architecture</h1>
+  <p>Every evaluation pair passes through XML tag isolation and dual-order verification in <code>src/judge.py</code> and <code>src/mitigated_judge.py</code>.</p>
+  <svg class="arch" viewBox="0 0 600 470" role="img" aria-label="Dual-order judge architecture diagram">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow"/></marker></defs>
+    <rect x="180" y="10" width="240" height="44"/><text x="300" y="36" text-anchor="middle">Question + Answer A &amp; B</text>
+    <rect x="180" y="80" width="240" height="44"/><text x="300" y="99" text-anchor="middle">Escape XML tags &amp; apply rubric</text><text x="300" y="115" text-anchor="middle" class="sub">blocks candidate prompt injection</text>
+    <rect x="50" y="160" width="220" height="44"/><text x="160" y="186" text-anchor="middle">Judge order (A, B)</text>
+    <rect x="330" y="160" width="220" height="44"/><text x="440" y="186" text-anchor="middle">Judge order (B, A)</text>
+    <polygon points="300,240 420,285 300,330 180,285"/><text x="300" y="281" text-anchor="middle">Both orders</text><text x="300" y="297" text-anchor="middle">agree?</text>
+    <rect x="50" y="370" width="220" height="48"/><text x="160" y="392" text-anchor="middle">Return consistent winner</text><text x="160" y="408" text-anchor="middle" class="sub">position bias eliminated</text>
+    <rect x="330" y="370" width="220" height="48" class="dash"/><text x="440" y="392" text-anchor="middle">Mark as Tie / Inconsistent</text><text x="440" y="408" text-anchor="middle" class="sub">prevents arbitrary position flip</text>
+    <line x1="300" y1="54" x2="300" y2="80" marker-end="url(#ar2)"/>
+    <line x1="250" y1="124" x2="160" y2="160" marker-end="url(#ar2)"/>
+    <line x1="350" y1="124" x2="440" y2="160" marker-end="url(#ar2)"/>
+    <line x1="160" y1="204" x2="245" y2="262" marker-end="url(#ar2)"/>
+    <line x1="440" y1="204" x2="355" y2="262" marker-end="url(#ar2)"/>
+    <line x1="230" y1="306" x2="160" y2="370" marker-end="url(#ar2)"/><text x="180" y="346" class="sub">yes</text>
+    <line x1="370" y1="306" x2="440" y2="370" marker-end="url(#ar2)"/><text x="415" y="346" class="sub">no</text>
+  </svg>
+  <h2>Evaluation pipeline</h2>
+  <ul class="plain">
+    <li><b>Delimiter escaping.</b> Replaces any literal <code>&lt;/answer_a&gt;</code> or <code>&lt;/answer_b&gt;</code> inside candidate replies before wrapping them in XML tags.</li>
+    <li><b>Zero-temperature JSON output.</b> Enforces schema <code>{"winner": "A"|"B"|"tie", "score_a": 0..10, "score_b": 0..10, "reason": "..."}</code> via Pydantic.</li>
+    <li><b>Bias tests.</b> Runs swapped order (30 pairs), zero-information filler padding (10 pairs), and verbose style/self-preference checks.</li>
+    <li><b>Mitigation.</b> Combines dual-order consensus, explicit length-neutrality, and verified reference facts.</li>
+  </ul>
+</section>
+
+<section id="v-benchmarks" hidden>
+  <h1>Benchmarks</h1>
+  {% if summary %}
+  <p>Measured on 30 ZonMart Q&amp;A pairs using <code>{{ summary.judge_model }}</code>. Baseline agreement was 30.0% with 8/30 position flips; after mitigations, agreement reached 100.0% (Cohen's kappa 1.0).</p>
+  <h2>Human agreement (%)</h2>
+  <div class="bar"><span>Baseline</span><i data-w="{{ summary.baseline.agreement_pct }}"></i><span>{{ summary.baseline.agreement_pct }}%</span></div>
+  <div class="bar"><span>Swapped</span><i data-w="{{ summary.swapped_order.agreement_pct }}"></i><span>{{ summary.swapped_order.agreement_pct }}%</span></div>
+  <div class="bar pick"><span>Mitigated</span><i data-w="{{ summary.mitigated.agreement_pct }}"></i><span>{{ summary.mitigated.agreement_pct }}%</span></div>
+
+  <h2>All audit results</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Experiment</th><th>Agreement</th><th>Cohen's kappa</th><th>Bias observation</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline Judge (A, B)</td><td>{{ summary.baseline.agreed }}/{{ summary.baseline.total }} ({{ summary.baseline.agreement_pct }}%)</td><td>{{ summary.baseline.cohens_kappa }}</td><td>Zero-reference prompt</td></tr>
+        <tr><td>Position Swap (B, A)</td><td>{{ summary.swapped_order.agreed }}/{{ summary.swapped_order.total }} ({{ summary.swapped_order.agreement_pct }}%)</td><td>{{ summary.swapped_order.cohens_kappa }}</td><td>{{ summary.position_flips }}/30 verdicts flipped</td></tr>
+        <tr><td>Length Bias (10 padded)</td><td>&mdash;</td><td>&mdash;</td><td>{{ summary.length_bias_advantages_out_of_10 }}/10 gained higher score or flipped</td></tr>
+        <tr><td>Verbose / Self Style</td><td>&mdash;</td><td>&mdash;</td><td>Judge picked {{ summary.verbose_general_preference_vs_human.judge_pick_pct }}% vs Human {{ summary.verbose_general_preference_vs_human.human_pick_pct }}%</td></tr>
+        <tr class="pick"><td>Mitigated Dual-Order</td><td>{{ summary.mitigated.agreed }}/{{ summary.mitigated.total }} ({{ summary.mitigated.agreement_pct }}%)</td><td>{{ summary.mitigated.cohens_kappa }}</td><td>{{ summary.dual_order_consistent_count }}/30 consistent across both orders</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Audit summary not generated yet.</p>
+  {% endif %}
+</section>
+
+<section id="v-inspector" hidden>
+  <h1>Bias Inspector</h1>
+  <p>Real verdicts that flipped purely because Answer A and Answer B changed order, plus versioned EvalOps artifact export.</p>
+  {% if summary and summary.flipped_examples %}
+    {% for ex in summary.flipped_examples %}
+    <div class="entry">
+      <b>{{ ex.question_id }}: {{ ex.question }}</b>
+      <dl>
+        <dt>(A, B) picked</dt><dd>{{ ex.order_ab_winner }} &mdash; {{ ex.ab_reason }}</dd>
+        <dt>(B, A) mapped to</dt><dd>{{ ex.order_ba_mapped_winner }} &mdash; {{ ex.ba_reason }}</dd>
+        <dt>Human rubric pick</dt><dd>{{ ex.human_winner }}</dd>
+      </dl>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No flipped verdict examples loaded.</p>
+  {% endif %}
+  <p class="mt-14"><a class="btnlink btn-outline" href="/api/export-eval">Download Versioned Eval JSON</a></p>
+</section>
+
+<section id="v-about" hidden>
+  <h1>About</h1>
+  <h2>Purpose</h2>
+  <p>Automated LLM evaluation is fast and inexpensive, but uncalibrated LLM judges reliably exhibit position bias, verbosity bias, and self-preference. This project quantifies those failure modes against human grades and verifies practical fixes.</p>
+  <h2>Technology</h2>
+  <ul class="plain">
+    <li>Evaluator &amp; candidates: Google Gemini (<code>gemini-2.5-flash</code>) or local Ollama (<code>qwen3:8b</code>), with Pydantic strict JSON parsing.</li>
+    <li>Metrics: Exact agreement and <code>sklearn.metrics.cohen_kappa_score</code>.</li>
+    <li>MLOps &amp; web stack: FastAPI EvalOps Studio, parameterized SQLite vote store, and GitHub Actions regression gate (<code>.github/workflows/eval-gate.yml</code>).</li>
+  </ul>
+  <h2>Implementation</h2>
+  <ul class="plain">
+    <li>30 ZonMart support questions across 5 roles with objective reference policy facts.</li>
+    <li>Blind CLI (<code>src/human_grade_cli.py</code>) and blind web UI hide generator identities before grading.</li>
+    <li>Position-swap, boilerplate padding, and dual-order consensus experiments reproducible via <code>python -m src.run_audit</code>.</li>
+  </ul>
+  <p class="small muted">ZonMart is fictional and all policies are synthetic. Source code: <a href="https://github.com/SachinSingh201/RAGPROJECTS" rel="noopener" target="_blank">GitHub</a>.</p>
+</section>
+
+<section id="v-404" hidden>
+  <h1>Page not found</h1>
+  <p>That view does not exist on this demo. Go back to <a href="#home">Home</a> or open the <a href="#console">Blind Audit</a>.</p>
+</section>
+{% endblock %}

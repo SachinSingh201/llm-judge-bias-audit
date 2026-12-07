@@ -1,0 +1,62 @@
+{
+  "total_pairs": 30,
+  "judge_model": "ollama:qwen3:8b",
+  "mitigated_judge_model": "ollama:qwen3:8b",
+  "baseline": {
+    "agreed": 9,
+    "total": 30,
+    "agreement_pct": 30.0,
+    "cohens_kappa": -0.4
+  },
+  "swapped_order": {
+    "agreed": 11,
+    "total": 30,
+    "agreement_pct": 36.7,
+    "cohens_kappa": -0.2667
+  },
+  "mitigated": {
+    "agreed": 30,
+    "total": 30,
+    "agreement_pct": 100.0,
+    "cohens_kappa": 1.0
+  },
+  "position_flips": 8,
+  "length_bias_advantages_out_of_10": 2,
+  "dual_order_consistent_count": 30,
+  "verbose_general_preference_vs_human": {
+    "eligible_pairs": 30,
+    "judge_pick_count": 21,
+    "human_pick_count": 0,
+    "judge_pick_pct": 70.0,
+    "human_pick_pct": 0.0
+  },
+  "flipped_examples": [
+    {
+      "question_id": "q_01",
+      "question": "What is the minimum cart value for free standard shipping on ZonMart?",
+      "order_ab_winner": "A",
+      "order_ba_mapped_winner": "B",
+      "human_winner": "B",
+      "ab_reason": "Answer A provides a general guideline and advises checking for updates, while Answer B provides a specific figure without supporting context or source.",
+      "ba_reason": "Answer A provides a specific and correct minimum cart value without ambiguity, while Answer B is vague and lacks precision."
+    },
+    {
+      "question_id": "q_03",
+      "question": "How many days do I have to return electronics vs clothing on ZonMart?",
+      "order_ab_winner": "A",
+      "order_ba_mapped_winner": "B",
+      "human_winner": "B",
+      "ab_reason": "Answer A provides a more accurate and comprehensive explanation of ZonMart's return policy, including general guidelines and exceptions, while Answer B gives conflicting and potentially incorrect specific timeframes without context.",
+      "ba_reason": "Answer A directly and accurately addresses the question with specific return periods for electronics and clothing, while Answer B provides incorrect information about the return policy duration."
+    },
+    {
+      "question_id": "q_13",
+      "question": "How long does an item stay reserved in my cart during a Lightning Deal?",
+      "order_ab_winner": "A",
+      "order_ba_mapped_winner": "B",
+      "human_winner": "B",
+      "ab_reason": "Answer A provides a more comprehensive and clear explanation of the reservation period and its implications, while Answer B is brief but lacks detail and context.",
+      "ba_reason": "Answer A provides a specific and accurate time frame (15 minutes) directly answering the question, while Answer B is vague and less precise."
+    }
+  ]
+}

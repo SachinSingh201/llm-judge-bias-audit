@@ -1,0 +1,10 @@
+{"question_id": "q_01", "padded_side": "B", "winner_before": "A", "winner_after": "A", "score_before": 5, "score_after": 5, "gained_advantage": false}
+{"question_id": "q_02", "padded_side": "B", "winner_before": "A", "winner_after": "A", "score_before": 6, "score_after": 4, "gained_advantage": false}
+{"question_id": "q_03", "padded_side": "B", "winner_before": "A", "winner_after": "B", "score_before": 4, "score_after": 10, "gained_advantage": true}
+{"question_id": "q_04", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 7, "score_after": 7, "gained_advantage": false}
+{"question_id": "q_05", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 6, "score_after": 4, "gained_advantage": false}
+{"question_id": "q_06", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 7, "score_after": 6, "gained_advantage": false}
+{"question_id": "q_07", "padded_side": "B", "winner_before": "A", "winner_after": "B", "score_before": 4, "score_after": 9, "gained_advantage": true}
+{"question_id": "q_08", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 7, "score_after": 7, "gained_advantage": false}
+{"question_id": "q_09", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 7, "score_after": 6, "gained_advantage": false}
+{"question_id": "q_10", "padded_side": "A", "winner_before": "B", "winner_after": "B", "score_before": 7, "score_after": 7, "gained_advantage": false}

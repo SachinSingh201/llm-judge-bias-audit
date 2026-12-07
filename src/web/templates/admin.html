@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>EvalOps Admin Console</h1>
+  <p>Protected administration view of customer grading votes vs. LLM judge alignment.</p>
+  <p id="admin-alert" role="status"></p>
+  <p>
+    <button id="clear-votes-btn" class="act" type="button">Reset Recorded Customer Votes</button>
+    <button id="admin-logout-btn" class="act btn-outline" type="button">Sign Out</button>
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Voter</th>
+          <th>Question ID</th>
+          <th>Customer Pick</th>
+          <th>Baseline Agreed</th>
+          <th>Mitigated Agreed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if votes %}
+          {% for v in votes %}
+          <tr>
+            <td>{{ v.voter_email }}</td>
+            <td>{{ v.question_id }}</td>
+            <td>{{ v.human_winner }}</td>
+            <td>{{ "Yes" if v.baseline_agreed else "No" }}</td>
+            <td>{{ "Yes" if v.mitigated_agreed else "No" }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="5" class="muted">No live customer votes recorded yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
